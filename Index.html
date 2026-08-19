@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selamat Ulang Tahun Sayang!</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- React & ReactDOM CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <!-- Babel CDN for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #ffffff 100%);
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Background Floating Animations */
+    .stars-container, .snow-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star, .snowflake {
+      position: absolute;
+      top: -20px;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(360deg);
+        opacity: 0.2;
+      }
+    }
+
+    /* Bounce and Float animations for GIFs/Emojis */
+    .animated-badge {
+      animation: floatBadge 3s ease-in-out infinite;
+    }
+
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-8px) scale(1.05); }
+    }
+
+    /* Custom Scrollbar for Love Letter */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #38bdf8;
+      border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #0284c7;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 min-h-screen">
+
+  <div id="root" class="w-full max-w-md z-10"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // Falling Effect Component for Gallery pages
+    const FallingEffect = () => {
+      const items = Array.from({ length: 20 });
+      return (
+        <div class="stars-container">
+          {items.map((_, i) => {
+            const isStar = i % 2 === 0;
+            const style = {
+              left: `${Math.random() * 100}%`,
+              animationDuration: `${3 + Math.random() * 5}s`,
+              animationDelay: `${Math.random() * 3}s`,
+              fontSize: `${12 + Math.random() * 14}px`
+            };
+            return (
+              <div key={i} class="star" style={style}>
+                {isStar ? '⭐' : '❄️'}
+              </div>
+            );
+          })}
+        </div>
+      );
+    };
+
+    const App = () => {
+      const [page, setPage] = useState(1);
+      const [prevPage, setPrevPage] = useState(3); // To store history for joke page
+      const [passcode, setPasscode] = useState("");
+      const [errorMessage, setErrorMessage] = useState("");
+
+      const CORRECT_PASS = "07092003";
+      const TOTAL_PAGES = 15;
+
+      // Handle Keypad Press
+      const handleKeyClick = (num) => {
+        if (passcode.length < 8) {
+          const newPass = passcode + num;
+          setPasscode(newPass);
+          setErrorMessage("");
+          if (newPass.length === 8) {
+            checkPassword(newPass);
+          }
+        }
+      };
+
+      const handleDelete = () => {
+        setPasscode(passcode.slice(0, -1));
+        setErrorMessage("");
+      };
+
+      const checkPassword = (code) => {
+        if (code === CORRECT_PASS) {
+          setPage(2);
+        } else {
+          setErrorMessage("Oooo gituuuu!! Udah lupaaaa!");
+          setTimeout(() => {
+            setPasscode("");
+          }, 800);
+        }
+      };
+
+      // Calculate progress percentage
+      const progressPercent = Math.min(100, Math.round((page / TOTAL_PAGES) * 100));
+
+      // Photos Data for Pages 7-12
+      const galleryData = [
+        {
+          label: "first meet",
+          img: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80",
+          story: "Awal dari segalanya. Momen manis waktu pertama kali kita ketemu dan rasanya canggung tapi bikin senyum-senyum sendiri.",
+          btnText: "Lanjut ke momen selanjutnya 💕"
+        },
+        {
+          label: "hari kita",
+          img: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80",
+          story: "Hari spesial di mana kita berdua sadar kalau kita saling melengkapi. Momen paling berharga dalam hidup aku.",
+          btnText: "Lihat senyum kamu lagi 📸"
+        },
+        {
+          label: "jalan-jalan",
+          img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+          story: "Setiap petualangan singkat sama kamu selalu seru. Nggak peduli kemana tujuannya, yang penting jalannya sama kamu.",
+          btnText: "Mau lihat kenangan lain ✨"
+        },
+        {
+          label: "favoritku",
+          img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
+          story: "Foto ini favorit aku banget! Binar mata kamu dan tawa bahagia kamu selalu bisa nenangin hati aku.",
+          btnText: "Next, tempat kenangan 💖"
+        },
+        {
+          label: "momen hangat",
+          img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80",
+          story: "Selalu bersyukur ada di samping kamu, saling mendukung saat senang maupun susah. Terima kasih ya, mas.",
+          btnText: "Hampir sampai di playlist 🎶"
+        },
+        {
+          label: "masa depan",
+          img: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=600&q=80",
+          story: "Menatap masa depan berdua sama calon suamiku tercinta. Semoga langkah kita selalu diratai keberkahan.",
+          btnText: "Buka Lagu Kita 🎵"
+        }
+      ];
+
+      return (
+        <div class="relative w-full">
+          {/* Active Snow/Star effect for Gallery Pages (7 to 12) */}
+          {page >= 7 && page <= 12 && <FallingEffect />}
+
+          {/* Main Container Card */}
+          <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-sky-100 transition-all duration-300 relative z-10">
+            
+            {/* Top Progress Bar */}
+            <div class="w-full bg-sky-100 h-2.5">
+              <div 
+                class="bg-gradient-to-r from-sky-400 to-blue-600 h-2.5 transition-all duration-500 ease-out rounded-r-full"
+                style={{ width: `${progressPercent}%` }}
+              ></div>
+            </div>
+
+            <div class="p-6 sm:p-8 flex flex-col items-center text-center min-h-[480px] justify-between">
+              
+              {/* PAGE 1: PASSWORD */}
+              {page === 1 && (
+                <div class="w-full flex flex-col items-center space-y-4">
+                  <div class="text-6xl animated-badge my-2">🔒</div>
+                  <h2 class="text-xl font-bold text-sky-900">Hi, love!</h2>
+                  <p class="text-sky-700 text-sm">Ayo tebak passwordnya. I bet you know!!</p>
+                  <p class="text-xs text-sky-500 bg-sky-50 px-3 py-1.5 rounded-full border border-sky-200">
+                    💡 Clue: Tanggal lahir kamu (DDMMYYYY)
+                  </p>
+
+                  {/* 8 Digit Boxes */}
+                  <div class="flex justify-center gap-1.5 my-2">
+                    {Array.from({ length: 8 }).map((_, idx) => (
+                      <div 
+                        key={idx} 
+                        class={`w-8 h-10 border-2 rounded-lg flex items-center justify-center font-bold text-lg transition-all ${
+                          passcode[idx] 
+                            ? 'border-sky-500 bg-sky-50 text-sky-900 shadow-sm' 
+                            : 'border-slate-200 text-slate-300'
+                        }`}
+                      >
+                        {passcode[idx] ? '•' : ''}
+                      </div>
+                    ))}
+                  </div>
+
+                  {errorMessage && (
+                    <p class="text-red-500 text-xs font-semibold animate-bounce">{errorMessage}</p>
+                  )}
+
+                  {/* Keypad */}
+                  <div class="grid grid-cols-3 gap-2.5 w-full max-w-[240px] pt-2">
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
+                      <button
+                        key={num}
+                        onClick={() => handleKeyClick(num.toString())}
+                        class="h-11 bg-sky-50 hover:bg-sky-100 text-sky-900 font-bold text-lg rounded-xl active:scale-95 transition-all border border-sky-100 shadow-sm"
+                      >
+                        {num}
+                      </button>
+                    ))}
+                    <div class="col-span-1"></div>
+                    <button
+                      onClick={() => handleKeyClick("0")}
+                      class="h-11 bg-sky-50 hover:bg-sky-100 text-sky-900 font-bold text-lg rounded-xl active:scale-95 transition-all border border-sky-100 shadow-sm"
+                    >
+                      0
+                    </button>
+                    <button
+                      onClick={handleDelete}
+                      class="h-11 bg-red-50 hover:bg-red-100 text-red-600 font-bold text-sm rounded-xl active:scale-95 transition-all border border-red-100 flex items-center justify-center shadow-sm"
+                    >
+                      ⌫
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* PAGE 2: SUCCESS */}
+              {page === 2 && (
+                <div class="w-full flex flex-col items-center justify-between h-full space-y-6 my-auto">
+                  <div class="text-7xl animated-badge my-4">🥳🎉</div>
+                  <div class="space-y-3">
+                    <h3 class="text-2xl font-bold text-sky-900">Hai, sayangkuuu!</h3>
+                    <p class="text-sky-700 font-medium">Password betul!</p>
+                    <p class="text-sm text-sky-600 bg-sky-50 p-3 rounded-2xl border border-sky-100">
+                      Hebatnya calon suamiku. 🥰✨
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setPage(3)}
+                    class="w-full py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-sky-200 active:scale-95 transition-all transform hover:-translate-y-0.5"
+                  >
+                    Ayo lanjut! 🚀
+                  </button>
+                </div>
+              )}
+
+              {/* PAGE 3: CONFIRMATION */}
+              {page === 3 && (
+                <div class="w-full flex flex-col items-center justify-between h-full space-y-6 my-auto">
+                  <div class="text-7xl animated-badge my-4">🙈💖</div>
+                  <h3 class="text-xl font-bold text-sky-900 leading-relaxed">
+                    are you readyyy to open thiiissss???
+                  </h3>
+                  <div class="w-full space-y-3">
+                    <button
+                      onClick={() => setPage(4)}
+                      class="w-full py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-sky-200 active:scale-95 transition-all"
+                    >
+                      Siap! 😍
+                    </button>
+                    <button
+                      onClick={() => {
+                        setPrevPage(3);
+                        setPage(99); // Joke Page Code
+                      }}
+                      class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium rounded-2xl active:scale-95 transition-all"
+                    >
+                      Nggak dulu 😜
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* JOKE PAGE */}
+              {page === 99 && (
+                <div class="w-full flex flex-col items-center justify-between h-full space-y-6 my-auto">
+                  <div class="text-7xl animated-badge my-4">😡😤</div>
+                  <div class="space-y-2">
+                    <h3 class="text-2xl font-black text-red-500 tracking-wide">
+                      OH GITU SEKARANG!!
+                    </h3>
+                    <p class="text-sm text-slate-500">Masa nggak mau dibuka sih... 🥺</p>
+                  </div>
+                  <button
+                    onClick={() => setPage(3)}
+                    class="w-full py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-sky-200 active:scale-95 transition-all"
+                  >
+                    bercanda, yang 🙏💕
+                  </button>
+                </div>
+              )}
+
+              {/* PAGE 4: OPENING MESSAGE 1 */}
+              {page === 4 && (
+                <div class="w-full flex flex-col items-center justify-between h-full space-y-6 my-auto">
+                  <div class="text-7xl animated-badge my-4">🎈✨</div>
+                  <div class="space-y-3">
+                    <h3 class="text-xl font-bold text-sky-900">
+                      Dua puluh tiga tahun, mas...
+                    </h3>
+                    <p class="text-sky-700 text-sm leading-relaxed px-2">
+                      Perjalanan waktu yang membawa kamu tumbuh menjadi sosok laki-laki yang hebat, penyabar, dan penuh kasih.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setPage(5)}
+                    class="w-full py-3.5 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-2xl shadow-lg shadow-sky-200 active:scale-95 transition-all"
+                  >
+                    Lanjut ➡️
+                  </button>
+                </div>
+              )}
+
+              {/* PAGE 5: OPENING MESSAGE 2 */}
+              {page === 5 && (
+                <div class="w-full flex flex-col items-center justify-between h-full space-y-6 my-auto">
+                  <div class="text-7xl animated-badge my-4">🎂🎁</div>
+                  <div class="space-y-3">
+                    <h3 class="text-xl font-bold text-sky-900">
+                      Selamat ulang tahun sayangkuuu ke-23...
+                    </h3>
+                    <p class="text-sky-700 text-sm leading-relaxed px-2">
+                      Semoga di usia yang baru ini, setiap impian dan harapan mas perlahan tapi pasti diwujudkan oleh Tuhan.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setPage(6)}
+                    class="w-full py-3.5 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-2xl shadow-lg shadow-sky-200 active:scale-95 transition-all"
+                  >
+                    Ada lagi nih... ➡️
+                  </button>
+                </div>
+              )}
+
+              {/* PAGE 6: OPENING MESSAGE 3 */}
+              {page === 6 && (
+                <div class="w-full flex flex-col items-center justify-between h-full space-y-6 my-auto">
+                  <div class="text-7xl animated-badge my-4">💫💌</div>
+                  <div class="space-y-3">
+                    <h3 class="text-xl font-bold text-sky-900">
+                      okaaayyy, last one...
+                    </h3>
+                    <p class="text-sky-700 text-sm leading-relaxed px-2">
+                      Sebelum masuk ke surat utamanya, aku mau ajak kamu buka album kenangan kecil kita dulu yaa!
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setPage(7)}
+                    class="w-full py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-sky-200 active:scale-95 transition-all"
+                  >
+                    Lihat Foto Kita 📸
+                  </button>
+                </div>
+              )}
+
+              {/* PAGES 7 - 12: PHOTO GALLERY */}
+              {page >= 7 && page <= 12 && (() => {
+                const galleryIndex = page - 7;
+                const item = galleryData[galleryIndex];
+                return (
+                  <div class="w-full flex flex-col items-center justify-between h-full space-y-4">
+                    {/* Animated Sticker/Emoji */}
+                    <div class="text-5xl animated-badge my-1">
+                      {["📸", "🌟", "✈️", "🥰", "🤝", "💍"][galleryIndex]}
+                    </div>
+
+                    {/* Photo Container with Thick Border & Label */}
+                    <div class="relative w-full">
+                      <span class="absolute -top-3 right-3 bg-sky-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md z-20">
+                        {item.label}
+                      </span>
+                      <div class="bg-white p-3 rounded-2xl border-4 border-white shadow-xl overflow-hidden">
+                        <img 
+                          src={item.img} 
+                          alt={item.label}
+                          class="w-full h-48 object-cover rounded-xl"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Story Text */}
+                    <p class="text-sky-800 text-xs sm:text-sm leading-relaxed font-medium bg-sky-50 p-3 rounded-xl border border-sky-100">
+                      "{item.story}"
+                    </p>
+
+                    {/* Custom Unique Button */}
+                    <button
+                      onClick={() => setPage(page + 1)}
+                      class="w-full py-3 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold rounded-2xl shadow-md active:scale-95 transition-all text-sm"
+                    >
+                      {item.btnText}
+                    </button>
+                  </div>
+                );
+              })()}
+
+              {/* PAGE 13: PLAYLIST INTRO */}
+              {page === 13 && (
+                <div class="w-full flex flex-col items-center justify-between h-full space-y-6 my-auto">
+                  <div class="text-7xl animated-badge my-4">🎶🎧</div>
+                  <div class="space-y-3">
+                    <h3 class="text-xl font-bold text-sky-900">
+                      Pengantar "lagu kita"
+                    </h3>
+                    <p class="text-sky-700 text-sm leading-relaxed px-2">
+                      Ada beberapa lagu yang setiap kali aku dengerin, rasanya selalu ngingetin aku sama mas dan perasaan aku ke mas.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setPage(14)}
+                    class="w-full py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-sky-200 active:scale-95 transition-all"
+                  >
+                    Buka Playlist 🎵
+                  </button>
+                </div>
+              )}
+
+              {/* PAGE 14: PLAYLIST LIST */}
+              {page === 14 && (
+                <div class="w-full flex flex-col items-center justify-between h-full space-y-5">
+                  <div class="text-6xl animated-badge my-2">📻✨</div>
+                  <h3 class="text-lg font-bold text-sky-900">Lagu Yang Selalu Ingatin Aku Sama Mas</h3>
+                  
+                  <div class="w-full space-y-3">
+                    {/* Song 1 */}
+                    <a
+                      href="https://www.youtube.com/results?search_query=Risk+It+All+Bruno+Mars"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="flex items-center p-3.5 bg-sky-50 hover:bg-sky-100 rounded-2xl border border-sky-200 transition-all group shadow-sm"
+                    >
+                      <div class="w-10 h-10 bg-red-500 text-white rounded-xl flex items-center justify-center font-bold text-lg mr-3 shadow font-sans">
+                        ▶
+                      </div>
+                      <div class="text-left flex-1">
+                        <p class="text-sky-900 font-bold text-sm group-hover:text-sky-600">Risk It All</p>
+                        <p class="text-sky-600 text-xs">Bruno Mars</p>
+                      </div>
+                      <span class="text-xs bg-white text-sky-600 font-semibold px-2.5 py-1 rounded-full border border-sky-100">
+                        Putar ↗
+                      </span>
+                    </a>
+
+                    {/* Song 2 */}
+                    <a
+                      href="https://www.youtube.com/results?search_query=Sekali+Ini+Saja+Glenn+Fredly"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="flex items-center p-3.5 bg-sky-50 hover:bg-sky-100 rounded-2xl border border-sky-200 transition-all group shadow-sm"
+                    >
+                      <div class="w-10 h-10 bg-red-500 text-white rounded-xl flex items-center justify-center font-bold text-lg mr-3 shadow font-sans">
+                        ▶
+                      </div>
+                      <div class="text-left flex-1">
+                        <p class="text-sky-900 font-bold text-sm group-hover:text-sky-600">Sekali Ini Saja</p>
+                        <p class="text-sky-600 text-xs">Glenn Fredly</p>
+                      </div>
+                      <span class="text-xs bg-white text-sky-600 font-semibold px-2.5 py-1 rounded-full border border-sky-100">
+                        Putar ↗
+                      </span>
+                    </a>
+                  </div>
+
+                  <button
+                    onClick={() => setPage(15)}
+                    class="w-full py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-sky-200 active:scale-95 transition-all mt-2"
+                  >
+                    Buka Surat Cinta 💌
+                  </button>
+                </div>
+              )}
+
+              {/* PAGE 15: LOVE LETTER */}
+              {page === 15 && (
+                <div class="w-full flex flex-col items-center justify-between h-full space-y-4">
+                  <div class="text-5xl animated-badge my-1">💌👑</div>
+                  <h3 class="text-lg font-bold text-sky-900">Selamat Ulang Tahun ke-23</h3>
+                  
+                  {/* Scrollable Love Letter Box */}
+                  <div class="w-full bg-sky-50/70 p-4 rounded-2xl border border-sky-200 text-left text-xs sm:text-sm text-sky-900 space-y-3 max-h-56 overflow-y-auto custom-scrollbar shadow-inner">
+                    <p class="font-semibold text-sky-700">Untuk calon suamiku tersayang,</p>
+                    <p class="leading-relaxed">
+                      Selamat ulang tahun yang ke-23 ya, mas! Tidak terasa waktu berjalan begitu cepat dan aku sangat bersyukur bisa terus ada di samping mas untuk menyaksikan setiap proses dan tumbuh kembang kamu.
+                    </p>
+                    <p class="leading-relaxed">
+                      Terima kasih sudah selalu menjadi sosok yang sabar, penyayang, dan selalu berusaha memberikan yang terbaik untuk kita. Aku berdoa semoga di usia ke-23 ini, mas selalu diberikan kesehatan, kelancaran rezeki, kemudahan dalam setiap urusan, serta kebahagiaan yang melimpah.
+                    </p>
+                    <p class="leading-relaxed">
+                      Semoga cita-cita dan impian mas perlahan-lahan diijabah oleh Allah SWT. Aku akan selalu ada di sini untuk mendampingi, mendukung, dan mendoakan mas dalam setiap langkah menuju masa depan kita bersama.
+                    </p>
+                    <p class="font-semibold text-sky-700 text-right pt-2">
+                      Dengan seluruh cintaku,<br/>
+                      Calon Istrimu 💕
+                    </p>
+                  </div>
+
+                  {/* Reset Button */}
+                  <button
+                    onClick={() => {
+                      setPage(1);
+                      setPasscode("");
+                      setErrorMessage("");
+                    }}
+                    class="w-full py-3.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-sky-200 active:scale-95 transition-all flex items-center justify-center gap-2"
+                  >
+                    <span>🔄</span> Ulang Dari Awal
+                  </button>
+                </div>
+              )}
+
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
